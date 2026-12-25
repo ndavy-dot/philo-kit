@@ -10,7 +10,7 @@ const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "
 
 /* ───── état ───── */
 const fresh = () => ({ done: [], doneDates: {}, points: 0, streak: 0, best: 0, lastDay: null, perfect: 0,
-  journal: {}, favs: [], fauxVus: false, resume: null, theme: "auto", wake: "07:00", voice: true, badges: [] });
+  journal: {}, favs: [], fauxVus: false, resume: null, theme: "auto", wake: "07:00", voice: true, badges: [], duree: 5 });
 let S;
 try { S = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY) || "{}")); } catch { S = fresh(); }
 const save = () => localStorage.setItem(KEY, JSON.stringify(S));
@@ -58,15 +58,15 @@ function home() {
     main = `<div class="box"><span class="done-stamp">FAIT AUJOURD'HUI ✓</span>
       <p class="small" style="margin-top:12px">Prochaine leçon demain matin. Une série se construit un jour à la fois.</p>
       <div class="mono muted">À SUIVRE : ${pCode(nl)} · ${esc(PENSEURS[nl.penseur].court)}</div>
-      <div style="height:12px"></div><button class="btn" data-go="start" data-id="${nl.id}">Leçon bonus ▸</button></div>`;
+      ${dureeChips()}<button class="btn" data-go="start" data-id="${nl.id}">Leçon bonus ▸</button></div>`;
   } else {
-    main = `<div class="box"><div class="row between"><span class="label acc">LEÇON DU JOUR</span><span class="mono muted">≈ 5 MIN</span></div>
+    main = `<div class="box"><div class="row between"><span class="label acc">LEÇON DU JOUR</span><span class="mono muted">≈ ${S.duree} MIN</span></div>
       <h2>${esc(nl.titre)}</h2>
       <div class="mono muted">${esc(pName(nl))} · ${esc(THEMES[nl.theme])} · ${pCode(nl)}</div>
-      <div style="height:14px"></div><button class="btn pri" data-go="start" data-id="${nl.id}">Commencer ▸</button></div>`;
+      ${dureeChips()}<button class="btn pri" data-go="start" data-id="${nl.id}">Commencer ▸</button></div>`;
   }
   $app.innerHTML = `
-    <header class="hdr"><div class="brand">PHILO KIT<small>MODÈLE 001 · 5 MIN AU RÉVEIL</small></div>
+    <header class="hdr"><div class="brand">PHILO KIT<small>MODÈLE 002 · PHILOSOPHIE AU RÉVEIL</small></div>
       <button class="iconbtn" data-go="settings" aria-label="Réglages">⚙</button></header>
     <section class="stats">
       <div><span class="mono muted">SÉRIE</span><b>${S.streak}</b></div>
@@ -85,25 +85,37 @@ function home() {
     <p class="foot mono muted">FONCTIONNE HORS LIGNE · AUCUNE IA · DONNÉES SUR TON TÉLÉPHONE</p>`;
 }
 
+function dureeChips() {
+  return `<div class="chips" role="group" aria-label="Durée de la leçon">${Object.keys(DUREES).map(k =>
+    `<button class="chip ${+k === S.duree ? "on" : ""}" data-duree="${k}">${DUREES[k].label}</button>`).join("")}</div>
+    <p class="small muted" style="margin:6px 0 12px">${esc(DUREES[S.duree].desc)}</p>`;
+}
 /* ───── lecteur de leçon ───── */
 let L = null; // { lesson, step, answers:{}, review }
-function buildSteps(l) {
-  const st = [];
-  l.cartes.forEach((c, i) => st.push({ t: "card", i }));
+const DEEP_LABELS = { contexte: "CONTEXTE", argument: "L'ARGUMENT", nuances: "NUANCES ET CRITIQUES", resonances: "RÉSONANCES", pratique: "EN PRATIQUE" };
+function buildSteps(l, d = S.duree) {
+  const st = [], deep = (typeof APPROFONDIR !== "undefined" && APPROFONDIR[l.id]) || {};
+  const nCards = d <= 3 ? Math.min(2, l.cartes.length) : l.cartes.length;
+  for (let i = 0; i < nCards; i++) st.push({ t: "card", i });
   st.push({ t: "quote" });
-  l.quiz.forEach((q, i) => st.push({ t: "quiz", i }));
-  st.push({ t: "reflect" });
+  if (d >= 10) ["contexte", "argument", "nuances"].forEach(k => deep[k] && st.push({ t: "deep", k }));
+  if (d >= 15) deep.resonances && st.push({ t: "deep", k: "resonances" });
+  const nQuiz = d <= 3 ? 1 : l.quiz.length;
+  for (let i = 0; i < nQuiz; i++) st.push({ t: "quiz", i });
+  if (d >= 15 && deep.pratique) st.push({ t: "deep", k: "pratique" });
+  if (d >= 5) st.push({ t: "reflect" });
   st.push({ t: "end" });
   return st;
 }
 function startLesson(id, step = 0, review = false) {
   const lesson = lessonById(id);
-  L = { lesson, steps: buildSteps(lesson), step, answers: (S.resume && S.resume.id === id && S.resume.answers) || {}, review };
+  const d = (S.resume && S.resume.id === id && S.resume.duree) || S.duree;
+  L = { lesson, steps: buildSteps(lesson, d), duree: d, step: Math.min(step, buildSteps(lesson, d).length - 1), answers: (S.resume && S.resume.id === id && S.resume.answers) || {}, review };
   renderStep();
 }
 function pauseLesson() {
   stopSpeak();
-  if (!L.review && L.steps[L.step].t !== "end") { S.resume = { id: L.lesson.id, step: L.step, answers: L.answers }; save(); toast("EN PAUSE · REPRENDS QUAND TU VEUX"); }
+  if (!L.review && L.steps[L.step].t !== "end") { S.resume = { id: L.lesson.id, step: L.step, answers: L.answers, duree: L.duree }; save(); toast("EN PAUSE · REPRENDS QUAND TU VEUX"); }
   L = null; home();
 }
 function go(delta) {
@@ -114,7 +126,7 @@ function go(delta) {
   if (n < 0 || n >= L.steps.length) return;
   L.step = n;
   if (L.steps[n].t === "end" && !L.review) finishLesson();
-  else if (!L.review && !S.done.includes(L.lesson.id)) { S.resume = { id: L.lesson.id, step: n, answers: L.answers }; save(); }
+  else if (!L.review && !S.done.includes(L.lesson.id)) { S.resume = { id: L.lesson.id, step: n, answers: L.answers, duree: L.duree }; save(); }
   renderStep();
 }
 function quoteText(c) { return c.fr || c.vo; }
@@ -140,10 +152,15 @@ function renderStep() {
         <a href="${esc(c.lien)}" target="_blank" rel="noopener">texte source ↗</a>${c.lienVO && c.lienVO !== c.lien ? ` · <a href="${esc(c.lienVO)}" target="_blank" rel="noopener">VO ↗</a>` : ""}</div>
       <div class="acts"><button class="btn sm" data-act="fav">${fav ? "★ Favori" : "☆ Favori"}</button>
         <button class="btn sm" data-act="share">↗ Partager</button></div></div>`;
+  } else if (s.t === "deep") {
+    const txt = APPROFONDIR[l.id][s.k];
+    speakText = txt;
+    body = `<div class="card"><span class="label ${s.k === "pratique" ? "tape" : ""}">${s.k === "pratique" ? "EN PRATIQUE" : "APPROFONDIR · " + DEEP_LABELS[s.k]}</span>
+      <div class="txt deep">${esc(txt)}</div></div>`;
   } else if (s.t === "quiz") {
     const q = l.quiz[s.i], a = L.answers[s.i];
     speakText = q.q;
-    body = `<div class="card"><span class="label">QUIZ ${s.i + 1}/${l.quiz.length}</span>
+    body = `<div class="card"><span class="label">QUIZ ${s.i + 1}/${L.steps.filter(x => x.t === "quiz").length}</span>
       <div class="txt" style="margin:18px 0 6px;font-weight:700">${esc(q.q)}</div>
       ${q.options.map((o, i) => `<button class="opt ${a !== undefined ? (i === q.bonne ? "good" : i === a ? "bad" : "") : ""}" data-opt="${i}" ${a !== undefined ? "disabled" : ""}>${esc(o)}</button>`).join("")}
       ${a !== undefined ? `<div class="expl"><b>${a === q.bonne ? "Exact. +5" : "Pas tout à fait."}</b> ${esc(q.explication)}</div>` : ""}</div>`;
@@ -186,7 +203,7 @@ function finishLesson() {
   let gain = 0;
   if (first) {
     S.done.push(l.id); S.doneDates[l.id] = today();
-    gain += 10;
+    gain += 10 + (L.duree >= 15 ? 10 : L.duree >= 10 ? 5 : 0);
     const good = l.quiz.filter((q, i) => L.answers[i] === q.bonne).length;
     gain += good * 5;
     if (good === l.quiz.length) S.perfect++;
@@ -316,7 +333,7 @@ function journal() {
 function badges() {
   $app.innerHTML = back + `<h2 style="margin:0 0 12px">Badges</h2><div class="grid2">` +
     BADGES.map(b => `<div class="badge ${S.badges.includes(b.id) ? "on" : ""}"><b>${esc(b.nom)}</b><span class="small">${esc(b.desc)}</span></div>`).join("") +
-    `</div><p class="small muted" style="margin-top:12px">Meilleure série : ${S.best} jour${S.best > 1 ? "s" : ""}. +10 points par leçon, +5 par bonne réponse.</p>`;
+    `</div><p class="small muted" style="margin-top:12px">Meilleure série : ${S.best} jour${S.best > 1 ? "s" : ""}. +10 points par leçon (+5 en 10 min, +10 en 15 min), +5 par bonne réponse.</p>`;
 }
 function sources() {
   const L2 = L && L.lesson;
@@ -335,13 +352,14 @@ function settings() {
       <div class="row"><input type="time" id="wake" value="${esc(S.wake)}"><button class="btn sm" data-act="ics">Ajouter au calendrier</button></div>
       <p class="small muted">Crée un événement quotidien avec alerte, qui ouvre l'app.</p>
       <p class="small"><b>Ou</b>, plus élégant : app Raccourcis › Automatisation › « Alarme » › « Lorsque je l'arrête » › action « Ouvrir les URL » avec l'adresse de l'app. La leçon s'ouvre quand tu coupes ton réveil.</p></div>
+    <div class="box"><span class="label">DURÉE DES LEÇONS</span>${dureeChips()}</div>
     <div class="box"><span class="label">AFFICHAGE</span>
       <div class="row" style="margin-top:10px"><select id="theme"><option value="auto">Automatique</option><option value="light">Clair</option><option value="dark">Sombre</option></select></div></div>
     <div class="box"><span class="label">SAUVEGARDE</span>
       <p class="small">Ta progression est stockée sur ce téléphone uniquement. Exporte-la de temps en temps.</p>
       <div class="row"><button class="btn sm" data-act="export">Exporter</button><label class="btn sm">Importer<input type="file" id="imp" accept="application/json" hidden></label></div></div>
     <div class="box"><span class="label">REMISE À ZÉRO</span><p class="small">Efface progression, journal et favoris.</p><button class="btn sm" data-act="reset" style="border-color:var(--ko);color:var(--ko)">Tout effacer</button></div>
-    <p class="mono muted foot">PHILO KIT v1 · ${LECONS.length} LEÇONS · ${FAUX.length} FAUX AMIS</p>`;
+    <p class="mono muted foot">PHILO KIT v2 · ${LECONS.length} LEÇONS · ${FAUX.length} FAUX AMIS</p>`;
   const th = document.getElementById("theme"); th.value = S.theme;
   th.onchange = () => { S.theme = th.value; save(); applyTheme(); };
   document.getElementById("wake").onchange = e => { S.wake = e.target.value; save(); };
@@ -376,10 +394,12 @@ document.addEventListener("click", e => {
     window.scrollTo(0, 0);
     return;
   }
+  const du = e.target.closest("[data-duree]");
+  if (du) { S.duree = Number(du.dataset.duree); save(); if ($app.querySelector('[data-go="settings"]')) home(); else settings(); toast("DURÉE : " + S.duree + " MIN"); return; }
   if (sh) return shareSheet(lessonById(Number(sh.dataset.share)));
   if (o && L) {
     const s = L.steps[L.step]; if (L.answers[s.i] !== undefined) return;
-    L.answers[s.i] = Number(o.dataset.opt); if (!L.review) { S.resume = { id: L.lesson.id, step: L.step, answers: L.answers }; save(); }
+    L.answers[s.i] = Number(o.dataset.opt); if (!L.review) { S.resume = { id: L.lesson.id, step: L.step, answers: L.answers, duree: L.duree }; save(); }
     renderStep(); return;
   }
   if (a) {

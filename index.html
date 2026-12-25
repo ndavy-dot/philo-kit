@@ -90,6 +90,10 @@ textarea{width:100%;min-height:140px;border:2px solid var(--line);background:var
 .sheet canvas{width:100%;height:auto;border:2px solid var(--line);display:block;margin:10px 0}
 input[type=time],select{font:16px var(--sans);padding:10px;border:2px solid var(--line);background:var(--card);color:var(--fg)}
 .foot{margin-top:18px;text-align:center}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.chip{border:2px solid var(--line);padding:8px 12px;font-family:var(--mono);font-size:12px;letter-spacing:.05em;background:var(--card);min-height:40px}
+.chip.on{background:var(--fg);color:var(--bg)}
+.card .txt.deep{font-size:18px;line-height:1.5}
 .done-stamp{display:inline-block;border:3px solid var(--ok);color:var(--ok);font-family:var(--mono);font-weight:700;padding:6px 10px;transform:rotate(-4deg);letter-spacing:.08em}
 </style>
 </head>
@@ -97,6 +101,7 @@ input[type=time],select{font:16px var(--sans);padding:10px;border:2px solid var(
 <main id="app"></main>
 <div class="toast" id="toast"></div>
 <script src="content.js"></script>
+<script src="deep.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
