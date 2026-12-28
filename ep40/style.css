@@ -1,0 +1,92 @@
+/* Charte Atelier de Davy (Archivo, Plex Mono, gros filets, cases à cocher), aux couleurs de l'EP-40. */
+:root{color-scheme:light dark;--bg:light-dark(#efe8d8,#00261b);--ink:light-dark(#003f2e,#f1e9d6);--pan:light-dark(#fbf8f0,#003628);--beige:light-dark(#dbd0b9,#0a4a38);--v1:#00503a;--v2:#3f9b6c;--v2t:light-dark(#22694a,#7fd0a4);--or:#ff681d;--mute:light-dark(#3f6457,#b4c9bd);--mono:"IBM Plex Mono",Consolas,Menlo,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{scroll-padding-top:120px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Archivo,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,h4{margin:0;font-weight:800;text-transform:uppercase;letter-spacing:-.01em;line-height:1.05;text-wrap:balance;overflow-wrap:break-word}
+h1{font-size:clamp(32px,6vw,52px)}h2{font-size:clamp(25px,4vw,34px)}h3{font-size:21px}h4{font-size:16px}
+p,ul,ol,figure{margin:0}p,li{max-width:70ch}a{color:inherit;text-underline-offset:3px}ul{padding-left:20px}
+.dans{width:100%;max-width:1200px;margin-inline:auto;padding-inline:max(16px,3vw)}
+.scroll{overflow-x:auto}
+button,input{font:inherit;color:inherit;border-radius:0}
+button,.bouton{cursor:pointer;min-height:46px;padding:9px 16px;border:2px solid var(--ink);background:var(--pan);font-weight:600;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.fort,[aria-pressed=true]{background:var(--or);color:#00261b;border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.code{font:500 14px/1.45 var(--mono)}.mute{color:var(--mute);font-size:15px}
+header{position:sticky;top:0;z-index:5;background:var(--v1);color:#f4ecd9;border-bottom:4px solid var(--or)}
+header>.dans{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:10px}
+.marque{white-space:nowrap;font-weight:800;text-transform:uppercase;text-decoration:none;font-size:18px;line-height:1.1}
+#prog{white-space:nowrap}
+#nav{display:flex;gap:4px;scrollbar-width:none;padding-block:6px 0}
+#nav a{flex:none;padding:11px 12px;text-decoration:none;font-weight:600;font-size:15px}
+#nav a[aria-current]{background:var(--or);color:#00261b}
+.hero{background:var(--v1);color:#f4ecd9}
+.hero>.dans{display:grid;gap:28px;padding-block:32px 40px;align-items:center}
+.hero p{font-size:18px}
+.txt{display:grid;gap:16px;align-content:center}
+.role{border:2px solid #f4ecd9;padding:14px 16px;min-height:128px;display:grid;gap:6px;align-content:start}
+.role b{font-size:19px;text-transform:uppercase}.role p{font-size:16px}
+.mach{display:block;width:100%;height:auto;max-width:430px;margin-inline:auto}
+.mach [data-b]{cursor:default}.jeu .mach [data-b]{cursor:pointer}
+.sec{padding-block:36px 0;display:grid;gap:18px}
+.fin{padding-bottom:56px}
+.plan{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr))}
+.plan a{border:2px solid var(--ink);background:var(--pan);padding:16px;text-decoration:none;display:grid;gap:8px;align-content:start}
+.plan a:hover{background:var(--beige)}
+.plan .code{color:var(--v2t)}
+.jauge{height:10px;border:2px solid var(--ink);align-self:end}.jauge i{display:block;height:100%;background:var(--v2)}
+.tete{background:var(--v1);color:#f4ecd9}.tete .dans{display:grid;gap:12px;padding-block:30px}
+.tete .but{display:inline-block;justify-self:start;background:var(--or);color:#00261b;padding:8px 12px;font-weight:600}
+.cols{display:grid;gap:22px}
+.ex{border:2px solid var(--ink);background:var(--pan)}
+.ex>.t{padding:14px 16px;border-bottom:2px solid var(--ink);background:var(--beige);display:grid;gap:6px}
+.ex>.t p{font-size:16px}
+.corps{display:grid}
+.scene{position:sticky;top:104px;z-index:2;background:var(--beige);border-bottom:2px solid var(--ink);padding:8px;align-self:start}
+.scene .mach{width:min(100%,235px)}
+.pas{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:6px}.pas button{min-height:44px;padding:4px 16px}
+.pas .code{min-width:92px;text-align:center}
+.etapes{list-style:none;padding:0;counter-reset:e}
+.etapes li{max-width:none;border-bottom:1px solid var(--ink)}.etapes li:last-child{border:0}
+.etapes button{width:100%;border:0;background:none;display:grid;grid-template-columns:30px minmax(0,1fr);gap:4px 10px;text-align:left;font-weight:400;padding:13px 14px;align-items:start;justify-content:stretch}
+.etapes button::before{counter-increment:e;content:counter(e);font:600 16px/28px var(--mono)}
+.etapes [aria-current]{background:color-mix(in srgb,var(--or) 24%,transparent);box-shadow:inset 0 0 0 2px var(--or)}
+.etapes .k{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-bottom:5px}
+.k kbd{font:600 13px/1 var(--mono);padding:7px 8px;border:2px solid var(--v1);background:#eeefea;color:#00382a}
+.k kbd.v{background:var(--v1);color:#fff;border-color:#eeefea55}.k kbd.o{background:var(--or);color:#00261b}
+.k i{font-style:normal;font-weight:800}
+.fait{display:flex;gap:12px;align-items:center;padding:13px 16px;border-top:2px solid var(--ink);font-weight:600;cursor:pointer}
+.fait input{appearance:none;margin:0;width:24px;height:24px;flex:none;border:2px solid var(--ink);cursor:pointer}.fait input:checked{background:linear-gradient(var(--v2),var(--v2)) center/14px 14px no-repeat}
+.oreille,.piege{max-width:none;padding:13px 16px;border:2px solid var(--ink)}.oreille{background:var(--v2);color:#00190f;border-color:var(--v1)}.piege{background:var(--or);color:#00190f}
+.ex .oreille,.ex .piege{border-width:2px 0 0}
+.duo{display:grid;gap:18px;align-items:start}
+.fig{border:2px solid var(--ink);background:var(--pan);padding:16px;display:grid;gap:12px}
+.fig svg{width:100%;height:auto;display:block}.fig figcaption{font-size:15px;color:var(--mute)}
+.fig svg text{font-family:Archivo,Arial,sans-serif;fill:var(--ink)}.fig svg .m{font-family:var(--mono)}
+.act{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.gr{display:grid;gap:7px}
+.lg{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:3px}
+.lg button{padding:0;min-height:34px;border-width:1.5px;background:var(--bg)}
+.lg button:nth-child(8n+1),.lg button:nth-child(8n+2),.lg button:nth-child(8n+3),.lg button:nth-child(8n+4){background:var(--beige)}
+.lg button[aria-pressed=true]{background:var(--or)}.lg.v button[aria-pressed=true]{background:var(--v2)}
+.lg .on{outline:3px solid var(--v2);outline-offset:0}
+.lg span{font:500 13px/1 var(--mono);text-align:center;overflow:visible;white-space:nowrap}
+.nl{font-size:15px;font-weight:600;display:flex;justify-content:space-between;gap:8px}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:9px 8px;border-bottom:1px solid var(--ink);vertical-align:top;font-size:16px}th{font-weight:800}
+.pads{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-width:460px}
+.pads div{border:2px solid var(--ink);background:var(--bg);padding:9px;min-height:86px;display:grid;align-content:space-between;font-size:14px;line-height:1.25}
+.pads b{font:600 22px/1 var(--mono)}.pads .h{background:var(--or);color:#00190f}
+.time{min-width:640px;display:grid;gap:4px}
+.time>div{display:grid;grid-template-columns:104px repeat(var(--n),minmax(0,1fr));gap:3px;align-items:center;font-size:14px}
+.time i{height:26px;border:1px solid color-mix(in srgb,var(--ink) 35%,transparent)}.time i.x{background:var(--v2)}.time i.o{background:var(--or)}
+.time button{min-height:44px;padding:0;font:600 14px var(--mono)}.time .on{background:var(--or);color:#00190f}
+.time .n{font-size:13px;writing-mode:vertical-rl;justify-self:center;line-height:1.1;height:78px}
+#q{width:100%;min-height:48px;padding:9px 12px;font-size:16px;border:2px solid var(--ink);background:var(--pan)}
+.memo{display:grid;gap:0 28px;grid-template-columns:repeat(auto-fill,minmax(min(100%,430px),1fr))}
+.memo div{padding:11px 0;border-bottom:1px solid var(--ink);display:grid;gap:6px;align-content:start}
+.suite{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;padding-block:36px 56px}
+@media(min-width:760px){.duo{grid-template-columns:1fr 1fr}
+.corps{grid-template-columns:minmax(260px,340px) minmax(0,1fr)}.scene{border:0;padding:16px}.scene .mach{width:100%}.corps>.scene{box-shadow:2px 0 0 var(--ink)}.scene{align-self:stretch;position:static}.scene>div{position:sticky;top:124px}
+.hero>.dans{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+@media(max-width:420px){.marque{font-size:16px}#prog{font-size:13px}td,th{font-size:15px}}
